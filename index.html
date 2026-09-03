@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="theme-color" content="#5b6df7">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Jingle Attendance">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Jingle's Attendance Tracker</title>
@@ -37,10 +38,145 @@ nav button{margin:0;padding:12px 3px;font-size:12px;background:transparent;color
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--text);color:var(--card);padding:12px 17px;border-radius:15px;z-index:200;display:none;box-shadow:0 12px 30px rgba(0,0,0,.2);animation:toastIn .25s ease}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 @media(max-width:370px){.roll{font-size:40px}.name{font-size:19px}.app{padding-left:12px;padding-right:12px}}
+.hourTools{position:absolute;right:7px;top:7px;display:flex;gap:5px;z-index:5}.editHour,.clearHour{position:static;width:auto;margin:0;padding:6px 9px;border-radius:10px;color:#fff;font-size:10px;font-weight:850}.editHour{background:var(--blue)}.clearHour{background:var(--red)}
+.modalV9{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:none;align-items:flex-end;justify-content:center;padding:16px}
+.modalV9.show{display:flex}.modalV9 .sheet{width:min(560px,100%);max-height:82vh;overflow:auto;background:var(--card);color:var(--text);border-radius:28px 28px 20px 20px;padding:22px;box-shadow:var(--shadow);animation:sheetUp .3s ease}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.kpi div{background:var(--soft);padding:14px;border-radius:18px;text-align:center}.kpi b{display:block;font-size:22px}
+@keyframes sheetUp{from{transform:translateY(50px);opacity:0}to{transform:none;opacity:1}}
+/* Cross-device optimization */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{overflow-x:hidden;-webkit-tap-highlight-color:transparent}button,input,select{min-height:44px}button{touch-action:manipulation}
+.app{width:100%;max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(105px,calc(90px + env(safe-area-inset-bottom)))}
+@media(min-width:760px){.app{padding:28px}.hours{grid-template-columns:repeat(4,1fr)}.card{border-radius:28px}.roll{font-size:56px}.name{font-size:26px}}
+@media(min-width:1024px){.app{padding:36px 48px 130px}header h1{font-size:28px}.card{padding:26px}nav{width:min(760px,calc(100% - 40px));bottom:16px;border-radius:22px}}
+@media(hover:hover) and (pointer:fine){button:hover{transform:translateY(-2px)}.hour:hover{transform:translateY(-3px)}}
+@media(max-width:480px){.app{padding-top:14px}h1{font-size:21px}.card{border-radius:22px;padding:17px}.roll{font-size:42px}.name{font-size:20px}nav button{font-size:11px}}
+@media(max-width:350px){.actions{grid-template-columns:1fr}.hours{gap:8px}.hour{padding:15px 6px}}
+@media(orientation:landscape) and (max-height:600px){.app{max-width:100%;padding-bottom:88px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* V11 — Apple-inspired product-page aesthetic */
+:root{
+ --bg:#f5f5f7; --card:#ffffff; --text:#1d1d1f; --muted:#6e6e73;
+ --line:#d2d2d7; --blue:#0071e3; --blue2:#0077ed; --soft:#f5f5f7;
+ --green:#30a46c; --red:#e5484d; --shadow:0 2px 12px rgba(0,0,0,.06)
+}
+body.dark{
+ --bg:#000; --card:#1d1d1f; --text:#f5f5f7; --muted:#a1a1a6;
+ --line:#424245; --soft:#2c2c2e; --shadow:0 4px 20px rgba(0,0,0,.35)
+}
+body{
+ background:var(--bg);
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif;
+ letter-spacing:-.01em;
+}
+.app{max-width:1180px;padding-top:18px}
+header{
+ position:sticky;top:0;z-index:90;
+ margin:0 -16px 28px;padding:15px max(16px,calc((100vw - 1120px)/2));
+ background:rgba(245,245,247,.78);backdrop-filter:saturate(180%) blur(20px);
+ -webkit-backdrop-filter:saturate(180%) blur(20px);
+ border-bottom:1px solid rgba(0,0,0,.08)
+}
+body.dark header{background:rgba(0,0,0,.78);border-color:rgba(255,255,255,.1)}
+h1{font-size:28px;font-weight:700;letter-spacing:-1.1px}
+.sub{font-size:14px}
+.card{
+ border-radius:20px;padding:24px;background:var(--card);box-shadow:none;
+ border:1px solid var(--line);animation:appleFade .45s cubic-bezier(.2,.8,.2,1) both
+}
+.card:hover{box-shadow:var(--shadow)}
+button{border-radius:980px;font-weight:500;letter-spacing:-.01em}
+.primary{
+ background:var(--blue);box-shadow:none
+}
+.primary:hover{background:var(--blue2);filter:none}
+.secondary{background:var(--soft);color:var(--blue)}
+.topbtn{border-radius:980px;box-shadow:none;background:transparent;color:var(--blue);border:0}
+input,select{border-radius:12px;background:var(--soft);border:1px solid transparent;padding:14px 15px}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,113,227,.15)}
+.hours{gap:14px}
+.hour{
+ min-height:120px;border-radius:18px;background:var(--card);border:1px solid var(--line);
+ box-shadow:none;font-weight:600
+}
+.hour.done{background:var(--card);border-color:rgba(48,164,108,.35)}
+.present,.absent{border-radius:16px}
+.stats .stat{border-radius:18px}
+.progressbar{height:6px}
+.progressfill{background:var(--blue)}
+.roll{font-weight:700}
+.name{font-weight:600}
+.section-title b{font-size:20px;letter-spacing:-.35px}
+.session{padding:18px 0}
+.badge{border-radius:980px}
+nav{
+ width:100%;max-width:none;left:0;transform:none;bottom:0;border-radius:0;
+ background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(24px);
+ -webkit-backdrop-filter:saturate(180%) blur(24px);
+ border-left:0;border-right:0
+}
+body.dark nav{background:rgba(29,29,31,.84)}
+nav button{border-radius:12px;font-weight:500}
+.navactive{background:rgba(0,113,227,.1)!important;color:var(--blue)!important;box-shadow:none}
+.toast{border-radius:980px}
+@keyframes appleFade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+@media(min-width:1024px){
+ body{padding-left:0}
+ .app{padding:36px 48px 130px}
+ header{margin-left:-48px;margin-right:-48px;padding-left:48px;padding-right:48px}
+ .hours{grid-template-columns:repeat(4,1fr)}
+ nav{top:70px;bottom:auto;left:max(16px,calc((100vw - 1180px)/2));width:190px;
+     transform:none;display:flex;flex-direction:column;padding:10px;border:0;
+     background:transparent;backdrop-filter:none;box-shadow:none}
+ nav button{text-align:left;padding:12px 16px}
+ .app{padding-left:250px}
+ header{margin-left:-250px}
+}
+@media(max-width:767px){
+ header{margin-bottom:20px}
+ h1{font-size:24px}
+ .card{padding:19px;border-radius:18px}
+ .section-title b{font-size:18px}
+}
+
+.liveClock{display:flex;align-items:baseline;justify-content:center;gap:12px;margin:0 auto 18px;padding:10px 18px;width:max-content;max-width:100%;background:rgba(255,255,255,.72);border:1px solid rgba(0,0,0,.07);border-radius:980px;backdrop-filter:saturate(180%) blur(18px);-webkit-backdrop-filter:saturate(180%) blur(18px)}
+body.dark .liveClock{background:rgba(29,29,31,.72);border-color:rgba(255,255,255,.1)}
+.clockTime{font-size:20px;font-weight:650;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.clockDate{font-size:12px;color:var(--muted);font-weight:500}
+@media(max-width:480px){.liveClock{gap:8px;padding:9px 14px;margin-bottom:14px}.clockTime{font-size:18px}.clockDate{font-size:11px}}
+
+/* V14 timetable + hour polish */
+.hourTools{position:absolute!important;right:10px!important;top:10px!important;display:flex!important;align-items:center!important;gap:8px!important}
+.hourTools .editHour,.hourTools .clearHour,.editHour,.clearHour{
+ position:static!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ height:34px!important;min-height:34px!important;padding:0 12px!important;margin:0!important;border-radius:980px!important;
+ font-size:12px!important;line-height:1!important;white-space:nowrap!important;box-shadow:none!important
+}
+.editHour{background:var(--soft)!important;color:var(--blue)!important;border:1px solid var(--line)!important}
+.clearHour{background:transparent!important;color:var(--red)!important;border:1px solid rgba(229,72,77,.28)!important}
+.hour{position:relative!important;padding-top:52px!important}
+.hourTime{display:block!important;margin-top:7px!important;font-size:11px!important;font-weight:500!important;color:var(--muted)!important;letter-spacing:0!important}
+@media(max-width:480px){.hourTools{right:7px!important;top:7px!important;gap:5px!important}.hourTools .editHour,.hourTools .clearHour{height:30px!important;min-height:30px!important;padding:0 9px!important;font-size:11px!important}.hour{padding-top:45px!important}}
+
+/* V15 layout and attendance audit log */
+#v9Features .actions,.quickToolsGrid,.quick-tools .actions{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important
+}
+#v9Features .actions button,.quickToolsGrid button,.quick-tools .actions button{
+ width:100%!important;margin:0!important;min-height:48px!important
+}
+.auditLog{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.auditItem{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.auditItem:last-child{border-bottom:0}.auditMeta{color:var(--muted);font-size:11px;margin-top:3px}
+@media(max-width:380px){#v9Features .actions,.quickToolsGrid,.quick-tools .actions{gap:8px!important}}
 </style>
 </head>
 <body>
 <div class="app"><div id="toast" class="toast"></div>
+<div id="liveClock" class="liveClock" aria-live="polite">
+  <div id="clockTime" class="clockTime">--:--:--</div>
+  <div id="clockDate" class="clockDate">Loading date…</div>
+</div>
 <header><div><h1>Jingle's Attendance Tracker</h1><div class="sub" id="headerSub">Set up your session</div></div><button class="topbtn" onclick="toggleDark()">Dark</button></header>
 
 <div id="setup">
@@ -61,10 +197,12 @@ nav button{margin:0;padding:12px 3px;font-size:12px;background:transparent;color
   <div class="note">Select an hour to take attendance or reopen a completed hour.</div>
   <div class="hours" id="hours" style="margin-top:14px"></div>
  </div>
- <div class="card">
+ 
+<div class="card">
   <div class="section-title"><b>Quick Tools</b></div>
+  <div class="actions"><button class="secondary mini" onclick="v9WhatsApp()">Share Absentees</button><button class="secondary mini" onclick="showAttendanceLog()">Activity Log</button></div>
   <div class="actions">
-   <button class="secondary mini" onclick="showStudentReport()">Student Reports</button>
+   
    <button class="secondary mini" onclick="showDailyReport()">Daily Summary</button>
    <button class="secondary mini" onclick="showPage('timetable')">Timetable</button>
    <button class="secondary mini" onclick="showPage('settings')">Settings</button>
@@ -88,11 +226,10 @@ nav button{margin:0;padding:12px 3px;font-size:12px;background:transparent;color
  <div class="stats"><div class="stat p">Present<br><span id="pc">0</span></div><div class="stat a">Absent<br><span id="ac">0</span></div></div>
 </div>
 
-<div id="report" class="hidden"><div class="card"><h2 class="modalTitle">Student Attendance Report</h2><input id="studentSearch" placeholder="Search roll number or name" oninput="renderStudentReport()"><div id="studentReportList"></div></div></div>
 <div id="daily" class="hidden"><div class="card"><h2 class="modalTitle">Daily Summary</h2><div id="dailyReport"></div></div></div>
 <div id="timetable" class="hidden"><div class="card"><h2 class="modalTitle">Timetable & Subjects</h2><div class="note">Set an optional subject for each hour. Stored on this device.</div><div id="timetableForm"></div><button class="primary" onclick="saveTimetable()">Save Timetable</button></div></div>
 <div id="settings" class="hidden"><div class="card"><h2 class="modalTitle">Settings</h2><label>Low attendance warning (%)</label><input id="threshold" type="number" min="1" max="100"><button class="primary" onclick="saveSettings()">Save</button><button class="secondary" onclick="toggleDark()">Toggle Dark Mode</button><div class="note" style="margin-top:14px">Cloud sync, login, roles and real-time collaboration require a backend such as Supabase and cannot be implemented safely in this standalone HTML file.</div></div></div>
-<div id="history" class="hidden">
+<div id="edit" class="hidden"><div class="card"><button class="back" onclick="showPage('home')">Back</button><h2 class="modalTitle">Edit Attendance</h2><div class="note" id="editHourTitle"></div><input id="editSearch" placeholder="Search roll number or name" oninput="renderEditList()"><div id="editList"></div><button class="primary" onclick="saveEditedHour()">Save Changes</button></div></div><div id="history" class="hidden">
  <div class="card"><h2 class="modalTitle">Attendance History</h2><div id="historyList"></div></div>
 </div>
 
@@ -194,8 +331,9 @@ function enterApp(){
 }
 function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('jingle_dark',document.body.classList.contains('dark')?'1':'0')}
 function showPage(p){
- ['setup','home','attendance','history','details','export','report','daily','timetable','settings'].forEach(x=>document.getElementById(x).classList.add('hidden'));
- document.getElementById(p).classList.remove('hidden');
+ ['setup','home','attendance','history','details','export','edit','daily','timetable','settings']
+   .forEach(x=>document.getElementById(x)?.classList.add('hidden'));
+ document.getElementById(p)?.classList.remove('hidden');
  ['Home','History','Export'].forEach(x=>document.getElementById('nav'+x)?.classList.remove('navactive'));
  const map={home:'Home',history:'History',export:'Export'};if(map[p])document.getElementById('nav'+map[p]).classList.add('navactive');
  if(p==='home')renderHome();if(p==='history')renderHistory();if(p==='timetable')renderTimetable();if(p==='settings')document.getElementById('threshold').value=localStorage.getItem('jingle_threshold')||75;
@@ -206,9 +344,27 @@ function renderHome(){
  const sessions=allData().filter(sessionMatch);
  document.getElementById('hours').innerHTML=[1,2,3,4,5,6,7,8].map(h=>{
    const s=sessions.find(x=>x.hour===h), p=s?s.records.filter(r=>r.status==='Present').length:0,a=s?s.records.filter(r=>r.status==='Absent').length:0;
-   return `<div style="position:relative"><button class="hour ${s?'done':''}" onclick="start(${h})">Hour ${h}<span class="small">${s?`Present ${p} • Absent ${a}`:'Not taken'}</span></button>${s?`<button class="clearHour" onclick="event.stopPropagation();clearHour(${h})">Clear</button>`:''}</div>`
+   return `<div style="position:relative"><button class="hour ${s?'done':''}" onclick="start(${h})">Hour ${h}<span class="hourTime">${HOUR_TIMES[h]||""}</span><span class="small">${s?`Present ${p} • Absent ${a}`:'Not taken'}</span></button>${s?`<div class="hourTools"><button class="editHour" onclick="event.stopPropagation();editHour(${h})">Edit</button><button class="clearHour" onclick="event.stopPropagation();clearHour(${h})">Clear</button></div>`:''}</div>`
  }).join('');
  document.getElementById('todaySummary').innerHTML=sessions.length?sessions.sort((a,b)=>a.hour-b.hour).map(s=>`Hour ${s.hour}: <span class="statusP">${s.records.filter(r=>r.status==='Present').length} Present</span> • <span class="statusA">${s.records.filter(r=>r.status==='Absent').length} Absent</span>`).join('<br>'):'No attendance recorded for this date.';
+}
+let editingHour=null,editingSession=null;
+function editHour(h){
+ const s=allData().find(x=>sessionMatch(x)&&x.hour===h);
+ if(!s){alert('No attendance found for this hour.');return}
+ editingHour=h; editingSession=JSON.parse(JSON.stringify(s));
+ document.getElementById('editHourTitle').textContent=`Hour ${h} — tap Present/Absent to change it`;
+ document.getElementById('editSearch').value=''; showPage('edit'); renderEditList();
+}
+function renderEditList(){
+ const q=(document.getElementById('editSearch').value||'').toLowerCase();
+ const list=editingSession.records.filter(r=>r.roll.toLowerCase().includes(q)||r.name.toLowerCase().includes(q));
+ document.getElementById('editList').innerHTML=list.map(r=>`<div class="session"><div><b>${r.roll}</b><br><span class="note">${r.name}</span></div><button class="linkbtn ${r.status==='Present'?'present':'absent'}" onclick="toggleEdited('${r.roll}')">${r.status}</button></div>`).join('');
+}
+function toggleEdited(roll){const r=editingSession.records.find(x=>x.roll===roll);r.status=r.status==='Present'?'Absent':'Present';renderEditList()}
+function saveEditedHour(){
+ const data=allData().map(x=>(sessionMatch(x)&&x.hour===editingHour)?editingSession:x);
+ saveData(data); editingSession=null; editingHour=null; showToast('Attendance changes saved'); showPage('home'); renderHome();
 }
 function clearHour(h){
  const existing=allData().find(x=>sessionMatch(x)&&x.hour===h);
@@ -300,9 +456,302 @@ document.addEventListener('keydown',e=>{if(document.getElementById('attendance')
 
 function originalShowPageHook(){}
 init();
-</script><script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+</script>
+<div id="v9Modal" class="modalV9" onclick="if(event.target.id==='v9Modal')v9Close()">
+ <div class="sheet"><div class="section-title"><h2 id="v9Title">Feature</h2><button class="back" onclick="v9Close()">Close</button></div><div id="v9Body"></div></div>
+</div>
+
+<script>
+function v9Open(title,body){document.getElementById('v9Title').textContent=title;document.getElementById('v9Body').innerHTML=body;document.getElementById('v9Modal').classList.add('show')}
+function v9Close(){document.getElementById('v9Modal').classList.remove('show')}
+
+
+function v9WhatsApp(){shareWhatsApp()}
+</script>
+
+<script>
+(function(){
+  function updateClock(){
+    const now=new Date();
+    const time=now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const date=now.toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
+    const t=document.getElementById('clockTime');
+    const d=document.getElementById('clockDate');
+    if(t)t.textContent=time;
+    if(d)d.textContent=date;
+  }
+  updateClock();
+  setInterval(updateClock,1000);
+})();
+</script>
+
+<script>
+const HOUR_TIMES={
+  1:'9:00 – 9:50',2:'10:00 – 10:50',3:'11:00 – 11:50',4:'12:50 – 1:30',
+  5:'1:40 – 2:30',6:'2:40 – 3:20',7:'3:50 – 4:30',8:'4:40 – 5:30'
+};
+</script>
+
+<script>
+/* Reliable timetable storage and rendering override */
+(function(){
+ const TT_KEY='jingle_attendance_timetable_v1';
+ function key(day,h){return `${day}_${h}`}
+ window.jingleTimetableLoad=function(){
+   try{return JSON.parse(localStorage.getItem(TT_KEY)||'{}')}catch(e){return {}}
+ }
+ window.jingleTimetableSave=function(data){localStorage.setItem(TT_KEY,JSON.stringify(data))}
+ window.saveTimetable=function(){
+   const data=jingleTimetableLoad();
+   const day=(document.getElementById('ttDay')?.value||document.getElementById('day')?.value||'Monday');
+   for(let h=1;h<=8;h++){
+     const el=document.getElementById('subject'+h)||document.getElementById('ttSubject'+h)||document.querySelector(`[data-hour="${h}"] input`);
+     if(el) data[key(day,h)]=el.value.trim();
+   }
+   jingleTimetableSave(data);
+   if(typeof showToast==='function')showToast('Timetable saved');
+   renderTimetableSubjects();
+ }
+ window.renderTimetableSubjects=function(){
+   const data=jingleTimetableLoad();
+   document.querySelectorAll('[data-hour]').forEach(card=>{
+     const h=card.dataset.hour, day=(document.getElementById('ttDay')?.value||'Monday');
+     const subject=data[key(day,h)];
+     let s=card.querySelector('.timetableSubject');
+     if(!s){s=document.createElement('div');s.className='timetableSubject';card.appendChild(s)}
+     s.textContent=subject||'No subject';
+   });
+ }
+ document.addEventListener('input',e=>{
+   if(e.target && /subject/i.test(e.target.id||'')){
+     const day=(document.getElementById('ttDay')?.value||'Monday');
+     const m=(e.target.id||'').match(/(\d+)/);
+     if(m){const d=jingleTimetableLoad();d[key(day,m[1])]=e.target.value;jingleTimetableSave(d);renderTimetableSubjects();}
+   }
+ });
+})();
+</script>
+
+<script>
+/* Attendance audit log */
+const ATTENDANCE_LOG_KEY='jingle_attendance_audit_v1';
+function attendanceAudit(){
+  try{return JSON.parse(localStorage.getItem(ATTENDANCE_LOG_KEY)||'[]')}catch(e){return []}
+}
+function addAttendanceLog(action,hour){
+  const name=(settings?.person||settings?.name||document.getElementById('person')?.value||'Unknown user');
+  const cls=(settings?.className||settings?.class||document.getElementById('className')?.value||'');
+  const date=(settings?.date||new Date().toISOString().slice(0,10));
+  const logs=attendanceAudit();
+  logs.unshift({name,cls,date,hour,action,time:new Date().toLocaleString()});
+  localStorage.setItem(ATTENDANCE_LOG_KEY,JSON.stringify(logs.slice(0,200)));
+}
+function showAttendanceLog(){
+ const logs=attendanceAudit();
+ const body=logs.length?logs.map(l=>`<div class="auditItem"><b>${l.name}</b> — ${l.action}${l.hour?` (Hour ${l.hour})`:''}<div class="auditMeta">${l.cls||''} ${l.date?'• '+l.date:''} • ${l.time}</div></div>`).join(''):'<div class="note">No attendance activity recorded yet.</div>';
+ if(typeof v9Open==='function')v9Open('Attendance Activity Log',`<div class="auditLog">${body}</div>`);
+ else alert('Attendance Activity Log\n\n'+logs.map(l=>`${l.name} — ${l.action} Hour ${l.hour||''} — ${l.time}`).join('\n'));
 }
 </script>
+
+<script>
+(function(){
+  ['saveAttendance','finishHour','saveEditedHour'].forEach(fn=>{
+    const original=window[fn];
+    if(typeof original==='function'){
+      window[fn]=function(){
+        const h=(typeof currentHour!=='undefined'&&currentHour)||editingHour||null;
+        const result=original.apply(this,arguments);
+        addAttendanceLog(fn==='saveEditedHour'?'edited attendance':'recorded attendance',h);
+        return result;
+      }
+    }
+  });
+})();
+</script>
+
+<!-- Supabase cloud integration -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Jingle's Attendance Tracker — Supabase Cloud Layer */
+const SUPABASE_URL='https://ouvqxhewytcmuhogpsf.supabase.co';
+const SUPABASE_KEY='sb_publishable_-xUoa3oiGNg9DrWEQ0zI0g_By6jR-WA';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let cloudUser=null, cloudProfile=null, cloudClass=null, cloudStudents=[];
+let cloudData=[], timetableCache={};
+const CLOUD_DAY_NAMES=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function cloudToast(m){ if(typeof showToast==='function')showToast(m); else alert(m); }
+function cloudErr(e){ console.error(e); cloudToast(e?.message||'Cloud operation failed'); }
+function cloudSessionMatch(x){ return x.date===settings.date && x.className===settings.className; }
+
+function injectLogin(){
+ const setup=document.getElementById('setup');
+ if(!setup || document.getElementById('loginScreen')) return;
+ const box=document.createElement('div'); box.id='loginScreen'; box.className='hidden';
+ box.innerHTML=`<div class="card" style="max-width:480px;margin:20px auto"><h2 class="modalTitle">Welcome</h2><div class="note">Sign in to access your shared attendance workspace.</div>
+ <label>Email</label><input id="authEmail" type="email" placeholder="you@example.com" autocomplete="email">
+ <label>Password</label><input id="authPassword" type="password" placeholder="Password" autocomplete="current-password">
+ <div class="actions"><button class="primary" onclick="cloudLogin()">Sign In</button><button class="secondary" onclick="cloudSignup()">Create Account</button></div>
+ <div class="note" style="margin-top:12px">New accounts are created as Attendance Managers by default.</div></div>`;
+ setup.parentNode.insertBefore(box,setup);
+}
+
+async function cloudLogin(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ if(!email||!password){cloudToast('Enter your email and password');return;}
+ const {error}=await sb.auth.signInWithPassword({email,password});
+ if(error)return cloudErr(error); await cloudBoot();
+}
+async function cloudSignup(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ const full_name=prompt('Enter your full name');
+ if(!email||!password||!full_name)return cloudToast('Name, email and password are required');
+ const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name}}});
+ if(error)return cloudErr(error);
+ if(data.session) await cloudBoot(); else cloudToast('Account created. Check your email if confirmation is enabled.');
+}
+async function cloudLogout(){ await sb.auth.signOut(); location.reload(); }
+
+async function cloudBoot(){
+ const {data:{user}}=await sb.auth.getUser();
+ if(!user){document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('setup').classList.add('hidden');return;}
+ cloudUser=user;
+ let p=await sb.from('profiles').select('*').eq('id',user.id).single();
+ if(p.error)return cloudErr(p.error);
+ cloudProfile=p.data;
+ document.getElementById('loginScreen').classList.add('hidden');
+ document.getElementById('setup').classList.remove('hidden');
+ document.getElementById('person').value=cloudProfile.full_name||user.email;
+ document.getElementById('person').readOnly=true;
+ document.getElementById('person').style.opacity='.7';
+ document.getElementById('sessionDate').value=settings.date||isoToday();
+ const oldHeader=document.querySelector('header');
+ if(oldHeader && !document.getElementById('logoutBtn')){
+   const b=document.createElement('button'); b.id='logoutBtn'; b.className='topbtn'; b.textContent='Sign Out'; b.onclick=cloudLogout; oldHeader.appendChild(b);
+ }
+}
+
+async function resolveClass(className){
+ let q=await sb.from('classes').select('*').eq('class_name',className).single();
+ if(q.error)return cloudErr(q.error);
+ cloudClass=q.data; return q.data;
+}
+async function loadStudents(){
+ const q=await sb.from('students').select('id,roll_number,full_name').eq('class_id',cloudClass.id).order('roll_number');
+ if(q.error)return cloudErr(q.error);
+ cloudStudents=q.data;
+ students.length=0; students.push(...cloudStudents.map(x=>({id:x.id,roll:x.roll_number,name:x.full_name})));
+}
+async function loadCloudAttendance(){
+ const q=await sb.from('attendance_sessions').select('id,class_id,attendance_date,hour_number,subject_name,taken_by,status,attendance_records(id,student_id,attendance_status,recorded_by,students(roll_number,full_name))').eq('class_id',cloudClass.id).eq('attendance_date',settings.date).order('hour_number');
+ if(q.error)return cloudErr(q.error);
+ cloudData=(q.data||[]).map(s=>({
+   cloudId:s.id,date:s.attendance_date,className:settings.className,person:cloudProfile.full_name,hour:s.hour_number,subject:s.subject_name||'',records:(s.attendance_records||[]).map(r=>({cloudRecordId:r.id,studentId:r.student_id,roll:r.students?.roll_number||'',name:r.students?.full_name||'',status:r.attendance_status==='present'?'Present':'Absent'}))
+ }));
+}
+async function loadTimetable(){
+ const day=CLOUD_DAY_NAMES[new Date(settings.date+'T00:00:00').getDay()];
+ const q=await sb.from('timetable').select('*').eq('class_id',cloudClass.id).eq('day_of_week',day);
+ if(q.error)return cloudErr(q.error);
+ timetableCache={}; (q.data||[]).forEach(x=>timetableCache[x.hour_number]=x.subject_name||'');
+}
+function allData(){return cloudData;}
+function saveData(a){cloudData=a;}
+function getSubjects(){return timetableCache;}
+function getSubject(h){return timetableCache[h]||'No subject set';}
+
+async function cloudEnterApp(){
+ if(!cloudUser)return cloudToast('Please sign in first');
+ const person=cloudProfile.full_name||cloudUser.email;
+ const className=document.getElementById('className').value.trim();
+ const date=document.getElementById('sessionDate').value;
+ if(!className||!date){alert('Please enter a class and date.');return;}
+ settings={person,className,date}; localStorage.setItem('jingle_settings',JSON.stringify(settings));
+ await resolveClass(className); if(!cloudClass)return;
+ await Promise.all([loadStudents(),loadCloudAttendance(),loadTimetable()]);
+ document.getElementById('setup').classList.add('hidden');document.getElementById('nav').classList.remove('hidden');
+ document.getElementById('headerSub').textContent=`${className} • ${prettyDate(date)} • ${cloudProfile.role}`;
+ showPage('home');
+ subscribeRealtime();
+}
+window.enterApp=cloudEnterApp;
+
+async function cloudLog(action,description,sessionId=null){
+ if(!cloudUser||!cloudClass)return;
+ const {error}=await sb.from('activity_logs').insert({user_id:cloudUser.id,class_id:cloudClass.id,session_id:sessionId,action,description});
+ if(error)console.error('log',error);
+}
+
+async function cloudSaveHour(){
+ const subject=getSubject(hour);
+ let existing=cloudData.find(x=>cloudSessionMatch(x)&&x.hour===hour);
+ let sessionId=existing?.cloudId;
+ if(!sessionId){
+   const ins=await sb.from('attendance_sessions').insert({class_id:cloudClass.id,attendance_date:settings.date,hour_number:hour,subject_name:subject||null,taken_by:cloudUser.id,status:'completed'}).select().single();
+   if(ins.error)return cloudErr(ins.error); sessionId=ins.data.id;
+ } else {
+   const up=await sb.from('attendance_sessions').update({subject_name:subject||null,taken_by:cloudUser.id,status:'completed'}).eq('id',sessionId); if(up.error)return cloudErr(up.error);
+ }
+ const rows=records.filter(r=>r.status==='Present'||r.status==='Absent').map(r=>({session_id:sessionId,student_id:r.studentId||cloudStudents.find(x=>x.roll_number===r.roll)?.id,attendance_status:r.status.toLowerCase(),recorded_by:cloudUser.id})).filter(r=>r.student_id);
+ if(rows.length){const up=await sb.from('attendance_records').upsert(rows,{onConflict:'session_id,student_id'});if(up.error)return cloudErr(up.error);}
+ cloudData=cloudData.filter(x=>!(cloudSessionMatch(x)&&x.hour===hour));
+ cloudData.push({cloudId:sessionId,date:settings.date,className:settings.className,person:cloudProfile.full_name,hour,subject,records:records.filter(r=>r.status==='Present'||r.status==='Absent')});
+ await cloudLog('recorded_attendance',`Recorded Hour ${hour}`,sessionId);
+}
+window.finish=async function(){
+ await cloudSaveHour();
+ alert(`Hour ${hour} attendance saved to the cloud.`);
+ showPage('home'); renderHome();
+};
+
+window.saveEditedHour=async function(){
+ if(!editingSession?.cloudId)return cloudToast('Cloud session not found');
+ const rows=editingSession.records.map(r=>({session_id:editingSession.cloudId,student_id:r.studentId||cloudStudents.find(x=>x.roll_number===r.roll)?.id,attendance_status:r.status.toLowerCase(),recorded_by:cloudUser.id})).filter(r=>r.student_id);
+ const up=await sb.from('attendance_records').upsert(rows,{onConflict:'session_id,student_id'}); if(up.error)return cloudErr(up.error);
+ cloudData=cloudData.map(x=>(cloudSessionMatch(x)&&x.hour===editingHour)?editingSession:x);
+ await cloudLog('edited_attendance',`Edited Hour ${editingHour}`,editingSession.cloudId);
+ editingSession=null;editingHour=null;cloudToast('Attendance changes saved');showPage('home');renderHome();
+};
+window.clearHour=async function(h){
+ const existing=cloudData.find(x=>cloudSessionMatch(x)&&x.hour===h); if(!existing)return alert(`Hour ${h} has no attendance to clear.`);
+ if(!confirm(`Clear all attendance records for Hour ${h}? This cannot be undone.`))return;
+ const del=await sb.from('attendance_sessions').delete().eq('id',existing.cloudId); if(del.error)return cloudErr(del.error);
+ cloudData=cloudData.filter(x=>x.cloudId!==existing.cloudId); await cloudLog('cleared_attendance',`Cleared Hour ${h}`); renderHome();
+};
+
+window.renderTimetable=function(){
+ const day=CLOUD_DAY_NAMES[new Date((settings.date||isoToday())+'T00:00:00').getDay()];
+ document.getElementById('timetableForm').innerHTML=`<label>Day</label><select id="cloudTTDay">${CLOUD_DAY_NAMES.map(d=>`<option ${d===day?'selected':''}>${d}</option>`).join('')}</select>`+[1,2,3,4,5,6,7,8].map(h=>`<label>Hour ${h} Subject</label><input id="sub${h}" value="${timetableCache[h]||''}" placeholder="Optional subject">`).join('');
+ document.getElementById('cloudTTDay').onchange=async()=>{const d=document.getElementById('cloudTTDay').value;const q=await sb.from('timetable').select('*').eq('class_id',cloudClass.id).eq('day_of_week',d);timetableCache={};(q.data||[]).forEach(x=>timetableCache[x.hour_number]=x.subject_name||'');document.querySelectorAll('[id^="sub"]').forEach((el,i)=>el.value=timetableCache[i+1]||'');};
+};
+window.saveTimetable=async function(){
+ const day=document.getElementById('cloudTTDay')?.value||CLOUD_DAY_NAMES[new Date(settings.date+'T00:00:00').getDay()];
+ const rows=[]; for(let h=1;h<=8;h++)rows.push({class_id:cloudClass.id,day_of_week:day,hour_number:h,subject_name:document.getElementById('sub'+h).value.trim()||null});
+ const up=await sb.from('timetable').upsert(rows,{onConflict:'class_id,day_of_week,hour_number'});if(up.error)return cloudErr(up.error);
+ if(day===CLOUD_DAY_NAMES[new Date(settings.date+'T00:00:00').getDay()]){timetableCache={};rows.forEach(x=>timetableCache[x.hour_number]=x.subject_name||'');}
+ await cloudLog('updated_timetable',`Updated timetable for ${day}`);cloudToast('Timetable saved to cloud');
+};
+
+window.showAttendanceLog=async function(){
+ if(!cloudClass)return;
+ const q=await sb.from('activity_logs').select('action,description,created_at,profiles(full_name)').eq('class_id',cloudClass.id).order('created_at',{ascending:false}).limit(100);
+ if(q.error)return cloudErr(q.error);
+ const body=(q.data||[]).map(l=>`<div class="auditItem"><b>${l.profiles?.full_name||'Unknown user'}</b> — ${l.action}<div>${l.description||''}</div><div class="auditMeta">${new Date(l.created_at).toLocaleString()}</div></div>`).join('')||'<div class="note">No activity recorded yet.</div>';
+ v9Open('Attendance Activity Log',`<div class="auditLog">${body}</div>`);
+};
+
+async function refreshCloud(){ if(!cloudClass||!settings.date)return; await loadCloudAttendance(); await loadTimetable(); if(!document.getElementById('home').classList.contains('hidden'))renderHome(); }
+let realtimeStarted=false;
+function subscribeRealtime(){ if(realtimeStarted)return; realtimeStarted=true;
+ sb.channel('jingle-attendance-realtime').on('postgres_changes',{event:'*',schema:'public',table:'attendance_sessions'},refreshCloud).on('postgres_changes',{event:'*',schema:'public',table:'attendance_records'},refreshCloud).on('postgres_changes',{event:'*',schema:'public',table:'timetable'},refreshCloud).subscribe();
+}
+
+// Boot authentication after the original page initializes.
+setTimeout(()=>{injectLogin();cloudBoot();},0);
+</script>
+
 </body></html>
