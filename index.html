@@ -620,7 +620,7 @@ async function cloudBoot(){
  const {data:{user}}=await sb.auth.getUser();
  if(!user){document.getElementById('loginScreen').classList.remove('hidden');document.getElementById('setup').classList.add('hidden');return;}
  cloudUser=user;
- let p=await sb.from('profiles').select('*').eq('id',user.id).single();
+ let p=await sb.from('profiles').select('*').eq('id',user.id).maybeSingle();
  if(p.error)return cloudErr(p.error);
  cloudProfile=p.data;
  document.getElementById('loginScreen').classList.add('hidden');
@@ -636,7 +636,7 @@ async function cloudBoot(){
 }
 
 async function resolveClass(className){
- let q=await sb.from('classes').select('*').eq('class_name',className).single();
+ let q=await sb.from('classes').select('*').eq('class_name',className).maybeSingle();
  if(q.error)return cloudErr(q.error);
  cloudClass=q.data; return q.data;
 }
