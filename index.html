@@ -779,5 +779,18 @@ function subscribeRealtime(){ if(realtimeStarted)return; realtimeStarted=true;
 // Boot authentication after the original page initializes.
 setTimeout(()=>{injectLogin();cloudBoot();},0);
 </script>
+<script>
+  // Your existing JavaScript code
+</script>
 
-</body></html>
+<!-- Service Worker -->
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js')
+    .then(() => console.log('Service Worker registered'))
+    .catch(err => console.error('Service Worker registration failed:', err));
+}
+</script>
+
+</body>
+</html>
