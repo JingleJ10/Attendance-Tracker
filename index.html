@@ -635,10 +635,36 @@ async function cloudBoot(){
  }
 }
 
-async function resolveClass(className){
- let q=await sb.from('classes').select('*').eq('class_name',className).maybeSingle();
- if(q.error)return cloudErr(q.error);
- cloudClass=q.data; return q.data;
+async function resolveClass(className) {
+
+  // Clean the user's input
+  const normalizedInput = className
+    .trim()
+    .replace(/\s+/g, ' ')
+    .toLowerCase();
+
+  // Get all classes
+  let q = await sb
+    .from('classes')
+    .select('*');
+
+  if (q.error) return cloudErr(q.error);
+
+  // Find the matching class
+  const foundClass = q.data.find(c =>
+    c.class_name
+      .trim()
+      .replace(/\s+/g, ' ')
+      .toLowerCase() === normalizedInput
+  );
+
+  if (!foundClass) {
+    alert('Class not found: ' + className);
+    return null;
+  }
+
+  cloudClass = foundClass;
+  return foundClass;
 }
 async function loadStudents(){
  const q=await sb.from('students').select('id,roll_number,full_name').eq('class_id',cloudClass.id).order('roll_number');
