@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="theme-color" content="#5b6df7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jingle's Attendance Tracker</title>
+<style>
+:root{--bg:#f4f6fb;--card:rgba(255,255,255,.88);--text:#172033;--muted:#6f7890;--line:rgba(25,35,60,.09);--blue:#5b6df7;--blue2:#7b5cff;--green:#18a874;--red:#e05262;--soft:#edf0f7;--shadow:0 18px 55px rgba(39,52,89,.12)}
+body.dark{--bg:#0c1019;--card:rgba(21,27,40,.9);--text:#f3f6ff;--muted:#9da7bb;--line:rgba(255,255,255,.08);--soft:#202737;--shadow:0 18px 55px rgba(0,0,0,.35)}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;background:radial-gradient(circle at 10% 0%,rgba(91,109,247,.14),transparent 32%),radial-gradient(circle at 90% 10%,rgba(123,92,255,.10),transparent 28%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background .35s,color .25s;min-height:100vh}
+.app{max-width:560px;margin:auto;min-height:100vh;padding:20px 16px 105px}
+header{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 22px;animation:slideDown .5s ease both}
+h1{font-size:23px;letter-spacing:-.7px;margin:0;font-weight:850}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:26px;padding:21px;box-shadow:var(--shadow);border:1px solid var(--line);margin-bottom:15px;animation:rise .45s ease both}
+.card:nth-child(2){animation-delay:.06s}.card:nth-child(3){animation-delay:.12s}
+button,input,select{font:inherit}button{border:0;border-radius:17px;padding:15px 16px;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px;width:100%;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease}
+button:active{transform:scale(.97)}input,select{width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:15px;background:var(--soft);color:var(--text);margin:7px 0 13px;outline:none;transition:border .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(91,109,247,.13)}
+label{font-size:12px;font-weight:850;color:var(--muted);letter-spacing:.2px}
+.primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 10px 25px rgba(91,109,247,.25)}.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
+.secondary{background:var(--soft);color:var(--text)}.topbtn{width:auto;margin:0;padding:10px 14px;background:var(--card);border:1px solid var(--line);color:var(--text);font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.05)}
+.hidden{display:none!important}.center{text-align:center}.note{font-size:13px;color:var(--muted);line-height:1.55}
+.hours{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.hour{margin:0;background:linear-gradient(145deg,var(--soft),var(--card));color:var(--text);padding:19px 9px;border:1px solid var(--line);box-shadow:none}.hour:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.07)}.hour.done{border:1.5px solid var(--green);background:linear-gradient(145deg,rgba(24,168,116,.12),var(--card))}.hour .small{font-size:11px;color:var(--muted);display:block;margin-top:5px;font-weight:650}
+.hours>div{position:relative}.clearHour{position:absolute;right:7px;top:7px;width:auto;margin:0;padding:6px 9px;border-radius:10px;background:var(--red);color:#fff;font-size:10px;font-weight:850;z-index:2;box-shadow:0 5px 12px rgba(224,82,98,.22)}
+.progress{font-size:12px;color:var(--muted);font-weight:850;letter-spacing:.6px}.progressbar{height:8px;background:var(--soft);border-radius:99px;overflow:hidden;margin:13px 0}.progressfill{height:100%;background:linear-gradient(90deg,var(--blue),var(--blue2));width:0%;transition:width .35s ease}
+.rolllabel{margin-top:25px;font-size:11px;color:var(--muted);font-weight:900;letter-spacing:2px}.roll{font-size:48px;font-weight:900;letter-spacing:-1.5px;margin:9px 0;word-break:break-word}.name{font-size:22px;font-weight:850;letter-spacing:-.4px;min-height:58px;display:flex;align-items:center;justify-content:center}
+.present{background:linear-gradient(135deg,#17aa74,#23bf89);color:white;font-size:17px;box-shadow:0 10px 24px rgba(24,168,116,.22)}.absent{background:linear-gradient(135deg,#dc5361,#ee6b73);color:white;font-size:17px;box-shadow:0 10px 24px rgba(224,82,98,.20)}
+.skip{background:transparent;color:var(--muted);text-decoration:underline;padding:9px}.stats{display:flex;gap:10px;margin-top:14px}.stat{flex:1;text-align:center;padding:14px;border-radius:18px;font-weight:850;border:1px solid var(--line)}.p{background:rgba(24,168,116,.10);color:var(--green)}.a{background:rgba(224,82,98,.10);color:var(--red)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.session{padding:15px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}.session:last-child{border:0}.linkbtn{width:auto;margin:0;padding:9px 13px;font-size:12px;border-radius:12px}
+.listrow,.studentcard{padding:13px 0;border-bottom:1px solid var(--line);animation:fadeIn .25s ease}.statusP{color:var(--green);font-weight:850}.statusA{color:var(--red);font-weight:850}.badge{display:inline-block;padding:5px 9px;border-radius:99px;background:var(--soft);font-size:11px;font-weight:850;margin-top:5px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions button{margin:0}.mini{font-size:12px;padding:12px}.back{width:auto;padding:10px 14px;margin:0;background:var(--soft);color:var(--text);font-size:13px;border:1px solid var(--line)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(560px,100%);background:rgba(255,255,255,.84);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:8px 9px calc(9px + env(safe-area-inset-bottom));display:flex;gap:5px;box-shadow:0 -8px 35px rgba(25,35,60,.08);z-index:100}body.dark nav{background:rgba(18,23,34,.9)}
+nav button{margin:0;padding:12px 3px;font-size:12px;background:transparent;color:var(--muted);border-radius:15px}.navactive{background:linear-gradient(135deg,rgba(91,109,247,.16),rgba(123,92,255,.14))!important;color:var(--blue)!important;box-shadow:inset 0 0 0 1px rgba(91,109,247,.1)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:92px;background:var(--text);color:var(--card);padding:12px 17px;border-radius:15px;z-index:200;display:none;box-shadow:0 12px 30px rgba(0,0,0,.2);animation:toastIn .25s ease}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}@keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+@media(max-width:370px){.roll{font-size:40px}.name{font-size:19px}.app{padding-left:12px;padding-right:12px}}
+</style>
+</head>
+<body>
+<div class="app"><div id="toast" class="toast"></div>
+<header><div><h1>Jingle's Attendance Tracker</h1><div class="sub" id="headerSub">Set up your session</div></div><button class="topbtn" onclick="toggleDark()">Dark</button></header>
+
+<div id="setup">
+ <div class="card">
+  <h2 class="modalTitle">Session Setup</h2>
+  <label>Your Name</label><input id="person" placeholder="e.g. Jingle Jiju">
+  <label>Class</label><input id="className" value="25MFTC" placeholder="e.g. 25MFTC">
+  <label>Date</label><input id="sessionDate" type="date">
+  <button class="primary" onclick="enterApp()">Continue</button>
+  <div class="note" style="margin-top:10px">Your name, class and selected date are saved for this session.</div>
+ </div>
+</div>
+
+<div id="home" class="hidden">
+ <div class="card">
+  <div class="section-title"><div><b id="welcome"></b><div class="note" id="dateText"></div></div><button class="linkbtn secondary" onclick="showPage('setup')">Change</button></div>
+  <h2 style="margin:14px 0 6px">Today's Hours</h2>
+  <div class="note">Select an hour to take attendance or reopen a completed hour.</div>
+  <div class="hours" id="hours" style="margin-top:14px"></div>
+ </div>
+ <div class="card">
+  <div class="section-title"><b>Quick Tools</b></div>
+  <div class="actions">
+   <button class="secondary mini" onclick="showStudentReport()">Student Reports</button>
+   <button class="secondary mini" onclick="showDailyReport()">Daily Summary</button>
+   <button class="secondary mini" onclick="showPage('timetable')">Timetable</button>
+   <button class="secondary mini" onclick="showPage('settings')">Settings</button>
+  </div>
+ </div>
+<div class="card">
+  <div class="section-title"><b>Selected Date Summary</b><button class="linkbtn secondary" onclick="showPage('history')">View all</button></div>
+  <div id="todaySummary" class="note">No attendance recorded.</div>
+ </div>
+</div>
+
+<div id="attendance" class="hidden">
+ <button class="back" onclick="goHome()">Back to Hours</button>
+ <div class="card center" style="margin-top:12px">
+  <div class="progress" id="progress"></div><div class="progressbar"><div id="progressFill" class="progressfill"></div></div>
+  <div class="rolllabel">ROLL NUMBER</div><div class="roll" id="roll"></div><div class="name" id="name"></div>
+  <button class="present" onclick="mark('Present')">PRESENT</button>
+  <button class="absent" onclick="mark('Absent')">ABSENT</button>
+  <div class="actions"><button class="secondary mini" onclick="undoLast()">Undo Last</button><button class="secondary mini" onclick="jumpStudent()">Search / Jump</button></div><button class="skip" onclick="mark('Skipped')">Skip for now</button>
+ </div>
+ <div class="stats"><div class="stat p">Present<br><span id="pc">0</span></div><div class="stat a">Absent<br><span id="ac">0</span></div></div>
+</div>
+
+<div id="report" class="hidden"><div class="card"><h2 class="modalTitle">Student Attendance Report</h2><input id="studentSearch" placeholder="Search roll number or name" oninput="renderStudentReport()"><div id="studentReportList"></div></div></div>
+<div id="daily" class="hidden"><div class="card"><h2 class="modalTitle">Daily Summary</h2><div id="dailyReport"></div></div></div>
+<div id="timetable" class="hidden"><div class="card"><h2 class="modalTitle">Timetable & Subjects</h2><div class="note">Set an optional subject for each hour. Stored on this device.</div><div id="timetableForm"></div><button class="primary" onclick="saveTimetable()">Save Timetable</button></div></div>
+<div id="settings" class="hidden"><div class="card"><h2 class="modalTitle">Settings</h2><label>Low attendance warning (%)</label><input id="threshold" type="number" min="1" max="100"><button class="primary" onclick="saveSettings()">Save</button><button class="secondary" onclick="toggleDark()">Toggle Dark Mode</button><div class="note" style="margin-top:14px">Cloud sync, login, roles and real-time collaboration require a backend such as Supabase and cannot be implemented safely in this standalone HTML file.</div></div></div>
+<div id="history" class="hidden">
+ <div class="card"><h2 class="modalTitle">Attendance History</h2><div id="historyList"></div></div>
+</div>
+
+<div id="details" class="hidden">
+ <button class="back" onclick="showPage('history')">Back</button>
+ <div class="card" style="margin-top:12px">
+  <h2 class="modalTitle" id="detailTitle"></h2>
+  <div class="stats"><div class="stat p">Present<br><span id="detailP"></span></div><div class="stat a">Absent<br><span id="detailA"></span></div></div>
+  <h3>Present</h3><div id="presentList"></div>
+  <h3>Absent</h3><div id="absentList"></div>
+ </div>
+</div>
+
+<div id="export" class="hidden">
+ <div class="card">
+  <h2 class="modalTitle">Export & Share</h2>
+  <div class="note">Exports include all saved attendance for the selected date.</div>
+  <button class="primary" onclick="shareWhatsApp()">Share Summary on WhatsApp</button>
+  <button class="secondary" onclick="exportCSV()">Export CSV</button>
+  <button class="secondary" onclick="exportExcel()">Export Excel</button>
+ </div>
+</div>
+
+<nav id="nav" class="hidden">
+ <button id="navHome" onclick="showPage('home')">Home</button>
+ <button id="navHistory" onclick="showPage('history')">History</button>
+ <button id="navExport" onclick="showPage('export')">Export</button>
+</nav>
+</div>
+
+<script>
+const students=`25MFTC01\tABEL MATHEW VINAYAN
+25MFTC02\tABHAY P P
+25MFTC03\tALAN JOSHY
+25MFTC04\tALEINA THERESA BABU
+25MFTC05\tANDREA SABU
+25MFTC06\tANGEL C JEJO
+25MFTC07\tANSANA FATHIMA B
+25MFTC08\tANSU MARIGIT MICHAEL
+25MFTC09\tARUN
+25MFTC10\tARYAN M PRADEEP
+25MFTC11\tASHELY JOHNSON
+25MFTC12\tCHANDANA T P
+25MFTC13\tDANNY ABRAHAM PHILIP
+25MFTC14\tDAVID PRAVEEN KUMAR
+25MFTC15\tDHANYA V
+25MFTC16\tDHIMANTH SINDHE M
+25MFTC17\tEMIMA S ANGEL
+25MFTC18\tGABRIEL E A
+25MFTC20\tJAWAHAR SRI RAM K
+25MFTC21\tJEROME JEFFY GEORGE
+25MFTC22\tJESLIN ELIZABETH JOY
+25MFTC23\tJINGLE JIJU
+25MFTC24\tJINTA SAN JACOB
+25MFTC26\tKIRAN K
+25MFTC27\tLIJO SOJAN JOSE
+25MFTC28\tMADAN N
+25MFTC29\tMADELAINE DSOUZA
+25MFTC30\tN SHAKTHI MAHESHWARI
+25MFTC31\tPRINSON CHIRACKEL ABRAHAM
+25MFTC32\tROHIT PRASAD
+25MFTC33\tRUBAN DANIEL
+25MFTC34\tSAVIO JOHN BOSCO
+25MFTC35\tSHIRLEY T
+25MFTC36\tSONA JOHNSON
+25MFTC37\tSOORAJ M
+25MFTC38\tTOMIN GIGI
+25MFTC39\tV LEKHANA
+25MFTC40\tVEDANK SHUKLA
+25MFTC41\tVIJAY KUMAR M
+25MFTC42\tYARMATAI ETHAN KEISHING
+25MFTC44\tSAI VENKAT K
+25MFTC45\tJOHN T MEVADA
+25MFTC46\tSHARON T
+25MFTC47\tMAJU THOMAS DANIEL
+25MFTC48\tASIYAH JAMAL AHMED`.split('\n').map(x=>{let[a,b]=x.split('\t');return{roll:a,name:b}});
+
+const KEY='jingle_attendance_v3';
+let settings={},hour=null,records=[],queue=[],idx=0,lastAction=null;
+
+function isoToday(){return new Date().toISOString().slice(0,10)}
+function prettyDate(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}
+function allData(){return JSON.parse(localStorage.getItem(KEY)||'[]')}
+function saveData(a){localStorage.setItem(KEY,JSON.stringify(a))}
+function sessionMatch(x){return x.date===settings.date&&x.className===settings.className}
+function init(){
+ document.getElementById('sessionDate').value=isoToday();
+ let saved=JSON.parse(localStorage.getItem('jingle_settings')||'null');
+ if(saved){settings=saved;document.getElementById('person').value=saved.person||'';document.getElementById('className').value=saved.className||'25MFTC';document.getElementById('sessionDate').value=saved.date||isoToday()}
+ if(localStorage.getItem('jingle_dark')==='1')document.body.classList.add('dark');
+}
+function enterApp(){
+ const person=document.getElementById('person').value.trim(),className=document.getElementById('className').value.trim(),date=document.getElementById('sessionDate').value;
+ if(!person||!className||!date){alert('Please enter your name, class and date.');return}
+ settings={person,className,date};localStorage.setItem('jingle_settings',JSON.stringify(settings));
+ document.getElementById('setup').classList.add('hidden');document.getElementById('nav').classList.remove('hidden');
+ document.getElementById('headerSub').textContent=`${className} • ${prettyDate(date)}`;
+ showPage('home');
+}
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('jingle_dark',document.body.classList.contains('dark')?'1':'0')}
+function showPage(p){
+ ['setup','home','attendance','history','details','export','report','daily','timetable','settings'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+ document.getElementById(p).classList.remove('hidden');
+ ['Home','History','Export'].forEach(x=>document.getElementById('nav'+x)?.classList.remove('navactive'));
+ const map={home:'Home',history:'History',export:'Export'};if(map[p])document.getElementById('nav'+map[p]).classList.add('navactive');
+ if(p==='home')renderHome();if(p==='history')renderHistory();if(p==='timetable')renderTimetable();if(p==='settings')document.getElementById('threshold').value=localStorage.getItem('jingle_threshold')||75;
+}
+function renderHome(){
+ document.getElementById('welcome').textContent=settings.person;
+ document.getElementById('dateText').textContent=`${settings.className} • ${prettyDate(settings.date)}`;
+ const sessions=allData().filter(sessionMatch);
+ document.getElementById('hours').innerHTML=[1,2,3,4,5,6,7,8].map(h=>{
+   const s=sessions.find(x=>x.hour===h), p=s?s.records.filter(r=>r.status==='Present').length:0,a=s?s.records.filter(r=>r.status==='Absent').length:0;
+   return `<div style="position:relative"><button class="hour ${s?'done':''}" onclick="start(${h})">Hour ${h}<span class="small">${s?`Present ${p} • Absent ${a}`:'Not taken'}</span></button>${s?`<button class="clearHour" onclick="event.stopPropagation();clearHour(${h})">Clear</button>`:''}</div>`
+ }).join('');
+ document.getElementById('todaySummary').innerHTML=sessions.length?sessions.sort((a,b)=>a.hour-b.hour).map(s=>`Hour ${s.hour}: <span class="statusP">${s.records.filter(r=>r.status==='Present').length} Present</span> • <span class="statusA">${s.records.filter(r=>r.status==='Absent').length} Absent</span>`).join('<br>'):'No attendance recorded for this date.';
+}
+function clearHour(h){
+ const existing=allData().find(x=>sessionMatch(x)&&x.hour===h);
+ if(!existing){alert(`Hour ${h} has no attendance to clear.`);return}
+ if(!confirm(`Clear all attendance records for Hour ${h}? This cannot be undone.`))return;
+ saveData(allData().filter(x=>!(sessionMatch(x)&&x.hour===h)));
+ renderHome();
+}
+function start(h){
+ hour=h;let existing=allData().find(x=>sessionMatch(x)&&x.hour===h);
+ records=existing?existing.records.map(x=>({...x})):students.map(s=>({...s,status:'Pending'}));
+ queue=records.map((r,i)=>r.status==='Pending'||r.status==='Skipped'?i:null).filter(x=>x!==null);
+ if(!queue.length){if(confirm(`Hour ${h} is already completed. Re-take it?`)){records=students.map(s=>({...s,status:'Pending'}));queue=records.map((_,i)=>i)}else{return}}
+ idx=0;showPage('attendance');render();
+}
+function render(){
+ if(idx>=queue.length){const skipped=records.map((x,i)=>x.status==='Skipped'?i:null).filter(x=>x!==null);if(skipped.length){queue=skipped;skipped.forEach(i=>records[i].status='Pending');idx=0;render();return}finish();return}
+ const s=records[queue[idx]];
+ document.getElementById('progress').textContent=`HOUR ${hour} • STUDENT ${idx+1} / ${queue.length}`;
+ document.getElementById('roll').textContent=s.roll;document.getElementById('name').textContent=s.name;
+ document.getElementById('pc').textContent=records.filter(x=>x.status==='Present').length;document.getElementById('ac').textContent=records.filter(x=>x.status==='Absent').length;
+ document.getElementById('progressFill').style.width=((records.filter(x=>x.status!=='Pending'&&x.status!=='Skipped').length/records.length)*100)+'%';
+}
+function mark(status){lastAction={recordIndex:queue[idx],previous:records[queue[idx]].status,queueIndex:idx};records[queue[idx]].status=status;idx++;showToast(status+' marked');render()}
+function undoLast(){if(!lastAction){showToast('Nothing to undo');return}records[lastAction.recordIndex].status=lastAction.previous;idx=lastAction.queueIndex;showToast('Last action undone');lastAction=null;render()}
+function jumpStudent(){let q=prompt('Enter roll number or student name');if(!q)return;let i=records.findIndex(r=>r.roll.toLowerCase()===q.toLowerCase()||r.name.toLowerCase().includes(q.toLowerCase()));if(i<0){showToast('Student not found');return}if(!queue.includes(i))queue.push(i);idx=queue.indexOf(i);showToast('Jumped to '+records[i].roll);render()}
+function showToast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
+function finish(){
+ let a=allData().filter(x=>!(sessionMatch(x)&&x.hour===hour));
+ a.push({date:settings.date,className:settings.className,person:settings.person,hour,records});
+ saveData(a);alert(`Hour ${hour} attendance saved.`);showPage('home');
+}
+function goHome(){showPage('home')}
+function renderHistory(){
+ const a=allData().filter(sessionMatch).sort((x,y)=>x.hour-y.hour),box=document.getElementById('historyList');
+ box.innerHTML=a.length?a.map(s=>{let p=s.records.filter(r=>r.status==='Present').length,ab=s.records.filter(r=>r.status==='Absent').length;return `<div class="session"><div><b>Hour ${s.hour}</b><br><span class="note">Present ${p} • Absent ${ab}</span></div><button class="linkbtn secondary" onclick="showDetails(${s.hour})">View</button></div>`}).join(''):'<div class="note">No attendance history for the selected date.</div>';
+}
+function showDetails(h){
+ const s=allData().find(x=>sessionMatch(x)&&x.hour===h);if(!s)return;
+ showPage('details');document.getElementById('detailTitle').textContent=`Hour ${h} • ${prettyDate(settings.date)}`;
+ const p=s.records.filter(r=>r.status==='Present'),a=s.records.filter(r=>r.status==='Absent');
+ document.getElementById('detailP').textContent=p.length;document.getElementById('detailA').textContent=a.length;
+ const rows=x=>x.length?x.map(r=>`<div class="listrow"><span>${r.roll}<br><b>${r.name}</b></span></div>`).join(''):'<div class="note">None</div>';
+ document.getElementById('presentList').innerHTML=rows(p);document.getElementById('absentList').innerHTML=rows(a);
+}
+function exportRows(){
+ let out=[['Date','Class','Taken By','Hour','Roll Number','Name','Status']];
+ allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour).forEach(s=>s.records.forEach(r=>out.push([s.date,s.className,s.person,'Hour '+s.hour,r.roll,r.name,r.status])));
+ return out;
+}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+function exportCSV(){const csv=exportRows().map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),`Attendance_${settings.className}_${settings.date}.csv`)}
+function exportExcel(){
+ const rows=exportRows(),table='<table>'+rows.map((r,i)=>'<tr>'+r.map(v=>`<${i?'td':'th'}>${v}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table>';
+ download(new Blob(['\ufeff'+table],{type:'application/vnd.ms-excel'}),`Attendance_${settings.className}_${settings.date}.xls`);
+}
+function shareWhatsApp(){
+ const sessions=allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour);
+ if(!sessions.length){alert('No attendance recorded for this date yet.');return}
+ const type=prompt('Choose format: 1 = Roll numbers only, 2 = Roll number + name, 3 = Summary only','1');
+ let text=`Attendance\nClass: ${settings.className}\nDate: ${prettyDate(settings.date)}\n\n`;
+ sessions.forEach(s=>{
+  const a=s.records.filter(r=>r.status==='Absent'),p=s.records.filter(r=>r.status==='Present');
+  text+=`HOUR ${s.hour}\n`;
+  if(type==='3') text+=`Present: ${p.length}\nAbsent: ${a.length}\n\n`;
+  else if(type==='2') text+=`ABSENT (${a.length})\n${a.length?a.map(r=>r.roll+' - '+r.name).join('\n'):'None'}\n\n`;
+  else text+=`ABSENT (${a.length})\n${a.length?a.map(r=>r.roll).join('\n'):'None'}\n\n`;
+ });
+ window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+
+function showStudentReport(){showPage('report');renderStudentReport()}
+function renderStudentReport(){
+ const q=(document.getElementById('studentSearch').value||'').toLowerCase();
+ const sessions=allData().filter(x=>x.className===settings.className);
+ const map={};students.forEach(st=>map[st.roll]={...st,p:0,a:0,total:0});
+ sessions.forEach(s=>s.records.forEach(r=>{if(map[r.roll]&&(r.status==='Present'||r.status==='Absent')){map[r.roll].total++;if(r.status==='Present')map[r.roll].p++;else map[r.roll].a++}}));
+ const threshold=Number(localStorage.getItem('jingle_threshold')||75);
+ document.getElementById('studentReportList').innerHTML=Object.values(map).filter(x=>!q||x.roll.toLowerCase().includes(q)||x.name.toLowerCase().includes(q)).map(x=>{let pct=x.total?Math.round(x.p/x.total*100):0;return `<div class="studentcard"><b>${x.roll}</b><br>${x.name}<br><span class="badge">Present ${x.p}/${x.total} • ${pct}%</span> ${x.total&&pct<threshold?'<span class="statusA"> Low attendance</span>':''}</div>`}).join('');
+}
+function showDailyReport(){showPage('daily');let a=allData().filter(sessionMatch).sort((x,y)=>x.hour-y.hour);document.getElementById('dailyReport').innerHTML=a.length?a.map(s=>`<div class="session"><div><b>Hour ${s.hour}</b><br><span class="note">${getSubject(s.hour)}</span></div><div><span class="statusP">Present ${s.records.filter(r=>r.status==='Present').length}</span><br><span class="statusA">Absent ${s.records.filter(r=>r.status==='Absent').length}</span></div></div>`).join(''):'<div class="note">No attendance recorded.</div>'}
+function getSubjects(){return JSON.parse(localStorage.getItem('jingle_subjects')||'{}')}
+function getSubject(h){return getSubjects()[h]||'No subject set'}
+function showTimetable(){showPage('timetable')}
+function renderTimetable(){let s=getSubjects();document.getElementById('timetableForm').innerHTML=[1,2,3,4,5,6,7,8].map(h=>`<label>Hour ${h} Subject</label><input id="sub${h}" value="${s[h]||''}" placeholder="Optional subject">`).join('')}
+function saveTimetable(){let s={};for(let h=1;h<=8;h++)s[h]=document.getElementById('sub'+h).value.trim();localStorage.setItem('jingle_subjects',JSON.stringify(s));showToast('Timetable saved')}
+function saveSettings(){localStorage.setItem('jingle_threshold',document.getElementById('threshold').value||75);showToast('Settings saved')}
+document.addEventListener('keydown',e=>{if(document.getElementById('attendance').classList.contains('hidden'))return;if(e.key.toLowerCase()==='p')mark('Present');if(e.key.toLowerCase()==='a')mark('Absent');if(e.key.toLowerCase()==='s')mark('Skipped');if(e.key.toLowerCase()==='u')undoLast()});
+
+function originalShowPageHook(){}
+init();
+</script><script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+}
+</script>
+</body></html>
