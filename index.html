@@ -424,13 +424,25 @@ function exportExcel(){
  const rows=exportRows(),table='<table>'+rows.map((r,i)=>'<tr>'+r.map(v=>`<${i?'td':'th'}>${v}</${i?'td':'th'}>`).join('')+'</tr>').join('')+'</table>';
  download(new Blob(['\ufeff'+table],{type:'application/vnd.ms-excel'}),`Attendance_${settings.className}_${settings.date}.xls`);
 }
+function sortByRollNumber(list){
+ return [...list].sort((a,b)=>{
+   const ar=String(a.roll||'').match(/(\d+)$/);
+   const br=String(b.roll||'').match(/(\d+)$/);
+   const an=ar?Number(ar[1]):Number.MAX_SAFE_INTEGER;
+   const bn=br?Number(br[1]):Number.MAX_SAFE_INTEGER;
+   if(an!==bn)return an-bn;
+   return String(a.roll||'').localeCompare(String(b.roll||''),undefined,{numeric:true,sensitivity:'base'});
+ });
+}
+
 function shareWhatsApp(){
  const sessions=allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour);
  if(!sessions.length){alert('No attendance recorded for this date yet.');return}
  const type=prompt('Choose format: 1 = Roll numbers only, 2 = Roll number + name, 3 = Summary only','1');
  let text=`Attendance\nClass: ${settings.className}\nDate: ${prettyDate(settings.date)}\n\n`;
  sessions.forEach(s=>{
-  const a=s.records.filter(r=>r.status==='Absent'),p=s.records.filter(r=>r.status==='Present');
+  const a=sortByRollNumber(s.records.filter(r=>r.status==='Absent'));
+  const p=sortByRollNumber(s.records.filter(r=>r.status==='Present'));
   text+=`HOUR ${s.hour}\n`;
   if(type==='3') text+=`Present: ${p.length}\nAbsent: ${a.length}\n\n`;
   else if(type==='2') text+=`ABSENT (${a.length})\n${a.length?a.map(r=>r.roll+' - '+r.name).join('\n'):'None'}\n\n`;
