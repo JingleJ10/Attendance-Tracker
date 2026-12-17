@@ -438,16 +438,42 @@ function sortByRollNumber(list){
 function shareWhatsApp(){
  const sessions=allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour);
  if(!sessions.length){alert('No attendance recorded for this date yet.');return}
- const type=prompt('Choose format: 1 = Roll numbers only, 2 = Roll number + name, 3 = Summary only','1');
- let text=`Attendance\nClass: ${settings.className}\nDate: ${prettyDate(settings.date)}\n\n`;
- sessions.forEach(s=>{
-  const a=sortByRollNumber(s.records.filter(r=>r.status==='Absent'));
-  const p=sortByRollNumber(s.records.filter(r=>r.status==='Present'));
-  text+=`HOUR ${s.hour}\n`;
-  if(type==='3') text+=`Present: ${p.length}\nAbsent: ${a.length}\n\n`;
-  else if(type==='2') text+=`ABSENT (${a.length})\n${a.length?a.map(r=>r.roll+' - '+r.name).join('\n'):'None'}\n\n`;
-  else text+=`ABSENT (${a.length})\n${a.length?a.map(r=>r.roll).join('\n'):'None'}\n\n`;
- });
+
+ const layout=prompt('Choose absentee sharing layout:\n1 = All absentees together\n2 = Hour-wise breakdown','2');
+ if(layout===null)return;
+ if(!['1','2'].includes(layout)){alert('Please choose 1 or 2.');return}
+
+ const type=prompt('Choose details:\n1 = Roll numbers only\n2 = Roll number + name\n3 = Summary only','1');
+ if(type===null)return;
+ if(!['1','2','3'].includes(type)){alert('Please choose 1, 2 or 3.');return}
+
+ const absentFor=session=>sortByRollNumber(session.records.filter(r=>r.status==='Absent'));
+ const presentFor=session=>session.records.filter(r=>r.status==='Present').length;
+ const totalAbsent=sessions.reduce((n,session)=>n+absentFor(session).length,0);
+ const uniqueAbsentees=sortByRollNumber([...new Map(sessions.flatMap(absentFor).map(r=>[r.roll,r])).values()]);
+ let text=`ATTENDANCE\nClass: ${settings.className}\nDate: ${prettyDate(settings.date)}\n`;
+
+ if(layout==='1'){
+  text+='\nABSENTEES — ALL HOURS\n';
+  if(type==='3'){
+   text+=`Total absent entries: ${totalAbsent}\nUnique absent students: ${uniqueAbsentees.length}\n`;
+  }else{
+   text+=`Absent students (${uniqueAbsentees.length})\n`;
+   text+=uniqueAbsentees.length?uniqueAbsentees.map(r=>type==='2'?`${r.roll} - ${r.name}`:r.roll).join('\n'):'None';
+   text+='\n';
+  }
+ }else{
+  text+='\nHOUR-WISE ABSENTEE DETAILS\n\n';
+  sessions.forEach(session=>{
+   const absent=absentFor(session);
+   text+=`HOUR ${session.hour}\n`;
+   if(type==='3'){
+    text+=`Present: ${presentFor(session)}\nAbsent: ${absent.length}\n\n`;
+   }else{
+    text+=`ABSENT (${absent.length})\n${absent.length?absent.map(r=>type==='2'?`${r.roll} - ${r.name}`:r.roll).join('\n'):'None'}\n\n`;
+   }
+  });
+ }
  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
 }
 

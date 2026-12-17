@@ -1,4 +1,4 @@
-const CACHE_NAME = 'attendance-tracker-v4';
+const CACHE_NAME = 'attendance-tracker-v5';
 
 const ASSETS = [
   './',
