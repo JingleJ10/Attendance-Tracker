@@ -12,3 +12,5 @@
 9. Chrome should offer Install app / Add to Home screen.
 
 The app works offline after it has been opened successfully once.
+
+Latest update: added smoother page/student transitions, responsive spacing refinements, multi-step Undo during attendance, and removed the unused Settings screen. Existing attendance storage and Supabase configuration are retained.

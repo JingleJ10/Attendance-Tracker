@@ -172,6 +172,52 @@ body.dark .liveClock{background:rgba(29,29,31,.72);border-color:rgba(255,255,255
 .auditItem{padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
 .auditItem:last-child{border-bottom:0}.auditMeta{color:var(--muted);font-size:11px;margin-top:3px}
 @media(max-width:380px){#v9Features .actions,.quickToolsGrid,.quick-tools .actions{gap:8px!important}}
+
+
+/* V16 visual polish: consistent spacing, responsive controls and restrained motion */
+:root{scroll-behavior:smooth}
+.app{padding-top:clamp(16px,3vw,34px);padding-bottom:max(112px,calc(100px + env(safe-area-inset-bottom)))}
+header{gap:14px;min-width:0}
+header>div{min-width:0}
+header h1{line-height:1.16;overflow-wrap:anywhere}
+.card{overflow:hidden}
+.section-title{gap:12px;min-width:0}
+.section-title>div:first-child{min-width:0}
+.section-title b{line-height:1.3}
+.actions{align-items:stretch;gap:10px}
+.actions button{min-width:0;white-space:normal;line-height:1.25}
+.hours{align-items:stretch}
+.hours>div{min-width:0}
+.hour{width:100%;min-width:0;line-height:1.35;overflow-wrap:anywhere}
+.hour .small{line-height:1.35}
+#attendance .card{padding:clamp(18px,4vw,30px)}
+#attendance .present,#attendance .absent{min-height:58px;letter-spacing:.04em}
+#attendance .actions{margin-top:14px}
+#attendance .skip{margin-top:6px}
+.stats{gap:12px}
+.stat{line-height:1.5}
+.modalV9{padding:clamp(10px,3vw,18px)}
+.modalV9 .sheet{padding:clamp(18px,4vw,26px);padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+button:focus-visible{outline:3px solid rgba(91,109,247,.38);outline-offset:3px}
+input,select{max-width:100%;min-width:0}
+.student-enter{animation:studentSwap .26s cubic-bezier(.2,.75,.25,1) both}
+@keyframes studentSwap{from{opacity:.55;transform:translateY(8px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){
+ .app{padding-left:14px;padding-right:14px}
+ .card{margin-bottom:13px}
+ .section-title{align-items:flex-start}
+ .section-title .linkbtn{flex:0 0 auto}
+ .hour{min-height:112px}
+ .hourTools{max-width:calc(100% - 12px)}
+}
+@media(min-width:760px){
+ .app{padding-left:clamp(28px,5vw,64px);padding-right:clamp(28px,5vw,64px)}
+ #home{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:16px;align-items:start}
+ #home>.card{margin-bottom:0}
+ #home>.card:last-child{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){.student-enter{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -208,7 +254,6 @@ body.dark .liveClock{background:rgba(29,29,31,.72);border-color:rgba(255,255,255
    
    <button class="secondary mini" onclick="showDailyReport()">Daily Summary</button>
    <button class="secondary mini" onclick="showPage('timetable')">Timetable</button>
-   <button class="secondary mini" onclick="showPage('settings')">Settings</button>
   </div>
  </div>
 <div class="card">
@@ -231,7 +276,6 @@ body.dark .liveClock{background:rgba(29,29,31,.72);border-color:rgba(255,255,255
 
 <div id="daily" class="hidden"><div class="card"><h2 class="modalTitle">Daily Summary</h2><div id="dailyReport"></div></div></div>
 <div id="timetable" class="hidden"><div class="card"><h2 class="modalTitle">Timetable & Subjects</h2><div class="note">Set an optional subject for each hour. Stored on this device.</div><div id="timetableForm"></div><button class="primary" onclick="saveTimetable()">Save Timetable</button></div></div>
-<div id="settings" class="hidden"><div class="card"><h2 class="modalTitle">Settings</h2><label>Low attendance warning (%)</label><input id="threshold" type="number" min="1" max="100"><button class="primary" onclick="saveSettings()">Save</button><button class="secondary" onclick="toggleDark()">Toggle Dark Mode</button><div class="note" style="margin-top:14px">Cloud sync, login, roles and real-time collaboration require a backend such as Supabase and cannot be implemented safely in this standalone HTML file.</div></div></div>
 <div id="edit" class="hidden"><div class="card"><button class="back" onclick="showPage('home')">Back</button><h2 class="modalTitle">Edit Attendance</h2><div class="note" id="editHourTitle"></div><input id="editSearch" placeholder="Search roll number or name" oninput="renderEditList()"><div id="editList"></div><button class="primary" onclick="saveEditedHour()">Save Changes</button></div></div><div id="history" class="hidden">
  <div class="card"><h2 class="modalTitle">Attendance History</h2><div id="historyList"></div></div>
 </div>
@@ -311,7 +355,7 @@ const students=`25MFTC01\tABEL MATHEW VINAYAN
 25MFTC48\tASIYAH JAMAL AHMED`.split('\n').map(x=>{let[a,b]=x.split('\t');return{roll:a,name:b}});
 
 const KEY='jingle_attendance_v3';
-let settings={},hour=null,records=[],queue=[],idx=0,lastAction=null;
+let settings={},hour=null,records=[],queue=[],idx=0,undoStack=[];
 
 function isoToday(){return new Date().toISOString().slice(0,10)}
 function prettyDate(d){return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'long',year:'numeric'})}
@@ -334,12 +378,12 @@ function enterApp(){
 }
 function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('jingle_dark',document.body.classList.contains('dark')?'1':'0')}
 function showPage(p){
- ['setup','home','attendance','history','details','export','edit','daily','timetable','settings']
+ ['setup','home','attendance','history','details','export','edit','daily','timetable']
    .forEach(x=>document.getElementById(x)?.classList.add('hidden'));
  document.getElementById(p)?.classList.remove('hidden');
  ['Home','History','Export'].forEach(x=>document.getElementById('nav'+x)?.classList.remove('navactive'));
  const map={home:'Home',history:'History',export:'Export'};if(map[p])document.getElementById('nav'+map[p]).classList.add('navactive');
- if(p==='home')renderHome();if(p==='history')renderHistory();if(p==='timetable')renderTimetable();if(p==='settings')document.getElementById('threshold').value=localStorage.getItem('jingle_threshold')||75;
+ if(p==='home')renderHome();if(p==='history')renderHistory();if(p==='timetable')renderTimetable();
 }
 function renderHome(){
  document.getElementById('welcome').textContent=settings.person;
@@ -377,13 +421,15 @@ function clearHour(h){
  renderHome();
 }
 function start(h){
- hour=h;let existing=allData().find(x=>sessionMatch(x)&&x.hour===h);
+ undoStack=[];hour=h;let existing=allData().find(x=>sessionMatch(x)&&x.hour===h);
  records=existing?existing.records.map(x=>({...x})):students.map(s=>({...s,status:'Pending'}));
  queue=records.map((r,i)=>r.status==='Pending'||r.status==='Skipped'?i:null).filter(x=>x!==null);
  if(!queue.length){if(confirm(`Hour ${h} is already completed. Re-take it?`)){records=students.map(s=>({...s,status:'Pending'}));queue=records.map((_,i)=>i)}else{return}}
  idx=0;showPage('attendance');render();
 }
 function render(){
+ const attendanceCard=document.querySelector('#attendance .card');
+ if(attendanceCard){attendanceCard.classList.remove('student-enter');void attendanceCard.offsetWidth;attendanceCard.classList.add('student-enter')}
  if(idx>=queue.length){const skipped=records.map((x,i)=>x.status==='Skipped'?i:null).filter(x=>x!==null);if(skipped.length){queue=skipped;skipped.forEach(i=>records[i].status='Pending');idx=0;render();return}finish();return}
  const s=records[queue[idx]];
  document.getElementById('progress').textContent=`HOUR ${hour} • STUDENT ${idx+1} / ${queue.length}`;
@@ -391,8 +437,19 @@ function render(){
  document.getElementById('pc').textContent=records.filter(x=>x.status==='Present').length;document.getElementById('ac').textContent=records.filter(x=>x.status==='Absent').length;
  document.getElementById('progressFill').style.width=((records.filter(x=>x.status!=='Pending'&&x.status!=='Skipped').length/records.length)*100)+'%';
 }
-function mark(status){lastAction={recordIndex:queue[idx],previous:records[queue[idx]].status,queueIndex:idx};records[queue[idx]].status=status;idx++;showToast(status+' marked');render()}
-function undoLast(){if(!lastAction){showToast('Nothing to undo');return}records[lastAction.recordIndex].status=lastAction.previous;idx=lastAction.queueIndex;showToast('Last action undone');lastAction=null;render()}
+function mark(status){
+ if(idx>=queue.length)return;
+ // Keep a complete checkpoint so repeated Undo taps can walk back through every action,
+ // including skipped-student passes and Search / Jump actions.
+ undoStack.push({records:records.map(r=>({...r})),queue:[...queue],idx});
+ records[queue[idx]].status=status;idx++;showToast(status+' marked');render();
+}
+function undoLast(){
+ if(!undoStack.length){showToast('Nothing more to undo');return}
+ const previous=undoStack.pop();
+ records=previous.records;queue=previous.queue;idx=previous.idx;
+ showToast('Last action undone');render();
+}
 function jumpStudent(){let q=prompt('Enter roll number or student name');if(!q)return;let i=records.findIndex(r=>r.roll.toLowerCase()===q.toLowerCase()||r.name.toLowerCase().includes(q.toLowerCase()));if(i<0){showToast('Student not found');return}if(!queue.includes(i))queue.push(i);idx=queue.indexOf(i);showToast('Jumped to '+records[i].roll);render()}
 function showToast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',1800)}
 function finish(){
@@ -529,7 +586,6 @@ function getSubject(h){return getSubjects()[h]||'No subject set'}
 function showTimetable(){showPage('timetable')}
 function renderTimetable(){let s=getSubjects();document.getElementById('timetableForm').innerHTML=[1,2,3,4,5,6,7,8].map(h=>`<label>Hour ${h} Subject</label><input id="sub${h}" value="${s[h]||''}" placeholder="Optional subject">`).join('')}
 function saveTimetable(){let s={};for(let h=1;h<=8;h++)s[h]=document.getElementById('sub'+h).value.trim();localStorage.setItem('jingle_subjects',JSON.stringify(s));showToast('Timetable saved')}
-function saveSettings(){localStorage.setItem('jingle_threshold',document.getElementById('threshold').value||75);showToast('Settings saved')}
 document.addEventListener('keydown',e=>{if(document.getElementById('attendance').classList.contains('hidden'))return;if(e.key.toLowerCase()==='p')mark('Present');if(e.key.toLowerCase()==='a')mark('Absent');if(e.key.toLowerCase()==='s')mark('Skipped');if(e.key.toLowerCase()==='u')undoLast()});
 
 function originalShowPageHook(){}
