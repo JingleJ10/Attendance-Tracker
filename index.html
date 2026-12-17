@@ -435,46 +435,83 @@ function sortByRollNumber(list){
  });
 }
 
+let whatsappShareState={layout:null,selectedHours:[],format:null};
 function shareWhatsApp(){
  const sessions=allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour);
  if(!sessions.length){alert('No attendance recorded for this date yet.');return}
-
- const layout=prompt('Choose absentee sharing layout:\n1 = All absentees together\n2 = Hour-wise breakdown','2');
- if(layout===null)return;
- if(!['1','2'].includes(layout)){alert('Please choose 1 or 2.');return}
-
- const type=prompt('Choose details:\n1 = Roll numbers only\n2 = Roll number + name\n3 = Summary only','1');
- if(type===null)return;
- if(!['1','2','3'].includes(type)){alert('Please choose 1, 2 or 3.');return}
-
+ whatsappShareState={layout:null,selectedHours:sessions.map(s=>Number(s.hour)),format:null};
+ whatsappShareLayoutScreen(sessions);
+}
+function whatsappShareLayoutScreen(sessions){
+ const count=sessions.length;
+ v9Open('Share absentees',`
+  <div class="note" style="margin-bottom:14px">Choose how you want the absentee details organised.</div>
+  <button class="secondary" style="text-align:left;margin:6px 0" onclick="whatsappChooseLayout('all')"><b>All absentees together</b><br><span class="note">One combined list for the selected date</span></button>
+  <button class="secondary" style="text-align:left;margin:6px 0" onclick="whatsappChooseLayout('hour')"><b>Hour-wise breakdown</b><br><span class="note">Separate absentee lists for each selected hour</span></button>
+  <div class="note" style="margin-top:12px">${count} recorded hour${count===1?'':'s'} available.</div>
+ `);
+}
+function whatsappChooseLayout(layout){
+ whatsappShareState.layout=layout;
+ const sessions=allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour);
+ if(layout==='hour')return whatsappHourPicker(sessions);
+ whatsappFormatPicker();
+}
+function whatsappHourPicker(sessions){
+ const hours=sessions.map(s=>Number(s.hour)).filter(Number.isFinite).sort((a,b)=>a-b);
+ whatsappShareState.selectedHours=[...hours];
+ const rows=hours.map(h=>`<label style="display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer"><input type="checkbox" class="wa-hour-choice" value="${h}" checked style="width:18px;height:18px;accent-color:var(--blue)"><span>Hour ${h}</span></label>`).join('');
+ v9Open('Select hours',`
+  <div class="note" style="margin-bottom:10px">Choose the hours to include in your WhatsApp message.</div>
+  <label style="display:flex;align-items:center;gap:10px;padding:10px 4px;font-weight:800"><input id="waSelectAllHours" type="checkbox" checked onchange="whatsappToggleAllHours(this.checked)" style="width:18px;height:18px;accent-color:var(--blue)"> Select all hours</label>
+  <div style="max-height:38vh;overflow:auto">${rows}</div>
+  <div class="actions" style="margin-top:16px"><button class="secondary mini" onclick="whatsappShareLayoutScreen(allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour))">Back</button><button class="primary mini" onclick="whatsappConfirmHours()">Continue</button></div>
+ `);
+}
+function whatsappToggleAllHours(checked){document.querySelectorAll('.wa-hour-choice').forEach(x=>x.checked=checked)}
+function whatsappConfirmHours(){
+ const selected=[...document.querySelectorAll('.wa-hour-choice:checked')].map(x=>Number(x.value));
+ if(!selected.length){alert('Select at least one hour.');return}
+ whatsappShareState.selectedHours=selected;
+ whatsappFormatPicker();
+}
+function whatsappFormatPicker(){
+ v9Open('Choose details',`
+  <div class="note" style="margin-bottom:14px">How should the absentee information appear?</div>
+  <button class="secondary" style="text-align:left;margin:6px 0" onclick="whatsappGenerate('roll')"><b>Roll numbers only</b><br><span class="note">Example: 25MFTC01, 25MFTC02</span></button>
+  <button class="secondary" style="text-align:left;margin:6px 0" onclick="whatsappGenerate('name')"><b>Roll numbers + names</b><br><span class="note">Example: 25MFTC01 – Student Name</span></button>
+  <button class="secondary" style="text-align:left;margin:6px 0" onclick="whatsappGenerate('summary')"><b>Summary only</b><br><span class="note">Present and absent counts, without names</span></button>
+  <button class="back" style="margin-top:12px" onclick="whatsappShareLayoutScreen(allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour))">Back</button>
+ `);
+}
+function whatsappGenerate(type){
+ const sessions=allData().filter(sessionMatch).sort((a,b)=>a.hour-b.hour);
+ const selectedSessions=whatsappShareState.layout==='hour'?sessions.filter(s=>whatsappShareState.selectedHours.includes(Number(s.hour))):sessions;
+ if(!selectedSessions.length){alert('No attendance sessions selected.');return}
  const absentFor=session=>sortByRollNumber(session.records.filter(r=>r.status==='Absent'));
  const presentFor=session=>session.records.filter(r=>r.status==='Present').length;
- const totalAbsent=sessions.reduce((n,session)=>n+absentFor(session).length,0);
- const uniqueAbsentees=sortByRollNumber([...new Map(sessions.flatMap(absentFor).map(r=>[r.roll,r])).values()]);
- let text=`ATTENDANCE\nClass: ${settings.className}\nDate: ${prettyDate(settings.date)}\n`;
-
- if(layout==='1'){
-  text+='\nABSENTEES — ALL HOURS\n';
-  if(type==='3'){
-   text+=`Total absent entries: ${totalAbsent}\nUnique absent students: ${uniqueAbsentees.length}\n`;
-  }else{
-   text+=`Absent students (${uniqueAbsentees.length})\n`;
-   text+=uniqueAbsentees.length?uniqueAbsentees.map(r=>type==='2'?`${r.roll} - ${r.name}`:r.roll).join('\n'):'None';
-   text+='\n';
+ const totalAbsent=selectedSessions.reduce((n,session)=>n+absentFor(session).length,0);
+ const uniqueAbsentees=sortByRollNumber([...new Map(selectedSessions.flatMap(absentFor).map(r=>[r.roll,r])).values()]);
+ let message=`ATTENDANCE\nClass: ${settings.className}\nDate: ${prettyDate(settings.date)}\n`;
+ if(whatsappShareState.layout==='all'){
+  message+='\nABSENTEES — ALL HOURS\n';
+  if(type==='summary')message+=`Total absent entries: ${totalAbsent}\nUnique absent students: ${uniqueAbsentees.length}\n`;
+  else{
+   message+=`Absent students (${uniqueAbsentees.length})\n`;
+   message+=uniqueAbsentees.length?uniqueAbsentees.map(r=>type==='name'?`${r.roll} - ${r.name}`:r.roll).join('\n'):'None';
+   message+='\n';
   }
  }else{
-  text+='\nHOUR-WISE ABSENTEE DETAILS\n\n';
-  sessions.forEach(session=>{
+  message+='\nHOUR-WISE ABSENTEE DETAILS\n\n';
+  selectedSessions.forEach(session=>{
    const absent=absentFor(session);
-   text+=`HOUR ${session.hour}\n`;
-   if(type==='3'){
-    text+=`Present: ${presentFor(session)}\nAbsent: ${absent.length}\n\n`;
-   }else{
-    text+=`ABSENT (${absent.length})\n${absent.length?absent.map(r=>type==='2'?`${r.roll} - ${r.name}`:r.roll).join('\n'):'None'}\n\n`;
-   }
+   message+=`HOUR ${session.hour}\n`;
+   if(type==='summary')message+=`Present: ${presentFor(session)}\nAbsent: ${absent.length}\n\n`;
+   else message+=`ABSENT (${absent.length})\n${absent.length?absent.map(r=>type==='name'?`${r.roll} - ${r.name}`:r.roll).join('\n'):'None'}\n\n`;
   });
  }
- window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+ v9Close();
+ window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank');
 }
 
 function showStudentReport(){showPage('report');renderStudentReport()}
